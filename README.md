@@ -57,17 +57,44 @@ docker compose up --build
 | Env var | Purpose |
 |---|---|
 | `PROVIDER_ORDER` | Failover order, e.g. `openai,anthropic,ollama,mock` |
-| `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | Provider credentials |
+| `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | Provider credentials (any non-empty string, e.g. `free`, for keyless providers) |
+| `OPENAI_BASE_URL` | OpenAI-compatible endpoint (default `https://api.openai.com/v1`; see Free providers) |
+| `OPENAI_MODEL` | Default model for the openai provider (default `gpt-4o-mini`) |
 | `OLLAMA_BASE_URL` | Local model server |
 | `REDIS_URL` | Shared rate limiting across instances |
 | `TEAMS_JSON` | `{"api-key":{"name":"team-a","rpm":120,"budget_usd":50}}` |
 | `METRICS_TOKEN` | Optional: require `X-Metrics-Token` header on `/metrics` (then Prometheus needs the same header configured) |
 
+## Free providers (no credit card)
+
+The `openai` provider speaks the OpenAI-compatible API, so any free
+compatible provider works via `OPENAI_BASE_URL` — no code change:
+
+| Provider | `OPENAI_BASE_URL` | Key | Model example |
+|---|---|---|---|
+| [Pollinations](https://pollinations.ai) | `https://text.pollinations.ai` | none — use `free` | `openai` |
+| [OVHcloud AI Endpoints](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/) | `https://oai.endpoints.kepler.ai.cloud.ovh.net/v1` | none — use `free` (anonymous, ~2 req/min/model) | `Qwen3.8-27B` |
+| [Kilo Gateway](https://kilo.ai) | `https://api.kilo.ai/api/gateway` | none — use `free` | `kilo-auto/free` |
+| [Groq](https://console.groq.com) | `https://api.groq.com/openai/v1` | free signup key | `llama-3.3-70b-versatile` |
+| [OpenRouter](https://openrouter.ai) | `https://openrouter.ai/api/v1` | free signup key | any `:free` model |
+| [Gemini AI Studio](https://aistudio.google.com) | `https://generativelanguage.googleapis.com/v1beta/openai/` | free signup key | `gemini-2.0-flash` |
+
+Zero-signup demo with Pollinations (verified live):
+
+```bash
+OPENAI_BASE_URL=https://text.pollinations.ai OPENAI_API_KEY=free \
+  OPENAI_MODEL=openai uvicorn app.main:app --reload
+```
+
+Honest note: free tiers are rate-limited and can be slow; Pollinations'
+anonymous tier is for demos, not production traffic. For real use,
+get a free Groq/OpenRouter/Gemini key or use a paid provider.
+
 ## Tests
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q   # 24 tests: auth, fallback, usage, metrics, rate limiting, budgets, validation, concurrency
+pytest -q   # 28 tests: auth, fallback, usage, metrics, rate limiting, budgets, validation, concurrency
 ```
 
 ## Architecture

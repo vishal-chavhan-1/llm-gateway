@@ -1,0 +1,32 @@
+# Render Blueprint — free live demo. Deploy: Render Dashboard ->
+# New -> Blueprint -> connect this GitHub repo -> Apply.
+services:
+  - type: web
+    name: llm-gateway
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      # Free provider (no signup/card): Pollinations OpenAI-compatible.
+      # Swap for Groq/OpenRouter/Gemini anytime via these three vars.
+      - key: OPENAI_BASE_URL
+        value: https://text.pollinations.ai
+      - key: OPENAI_API_KEY
+        value: free
+      - key: OPENAI_MODEL
+        value: openai
+      # Live demo: free provider first, mock last so it never hard-fails.
+      # (No Ollama on free hosting — localhost would just fail over.)
+      - key: PROVIDER_ORDER
+        value: openai,mock
+      # IMPORTANT: set your own key before going public. Without this,
+      # the built-in demo-key-123 (60 req/min) is open to everyone.
+      # Format: {"your-secret-key":{"name":"demo","rpm":20,"budget_usd":5}}
+      - key: TEAMS_JSON
+        sync: false
+      # Protects /metrics with X-Metrics-Token header.
+      - key: METRICS_TOKEN
+        sync: false
+      # Optional paid providers (leave unset for free demo):
+      - key: ANTHROPIC_API_KEY
+        sync: false

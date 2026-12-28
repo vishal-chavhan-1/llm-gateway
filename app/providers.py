@@ -37,6 +37,37 @@ def _clean(result, messages):
     }
 
 
+def openai_chat_url():
+    """Chat-completions URL for any OpenAI-compatible provider.
+
+    OPENAI_BASE_URL defaults to https://api.openai.com/v1; point it at
+    a free provider instead, e.g. https://text.pollinations.ai (no
+    signup), https://api.groq.com/openai/v1, or
+    https://openrouter.ai/api/v1. Pollinations serves its
+    OpenAI-compatible route under /openai, so its bare host is
+    normalised here.
+    """
+    base = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    if base.endswith("/chat/completions"):
+        return base
+    if "pollinations.ai" in base and base.split("pollinations.ai", 1)[1] in ("", "/"):
+        base += "/openai"
+    return f"{base}/chat/completions"
+
+
+def openai_headers():
+    """Auth header, or none for keyless providers.
+
+    OPENAI_API_KEY=free (or none/anonymous) means "send no
+    Authorization header" — Pollinations accepts a placeholder key,
+    but OVHcloud/Kilo anonymous lanes reject any key at all.
+    """
+    key = os.getenv("OPENAI_API_KEY", "")
+    if key.strip().lower() in ("", "free", "none", "anonymous"):
+        return {}
+    return {"Authorization": f"Bearer {key}"}
+
+
 class MockProvider:
     """Always works, no API key. Lets anyone run/demo the gateway."""
     name = "mock"
@@ -62,11 +93,11 @@ class OpenAIProvider:
         if not key:
             raise ProviderError("provider not configured")
         try:
-            async with httpx.AsyncClient(timeout=30) as c:
+            async with httpx.AsyncClient(timeout=120) as c:
                 r = await c.post(
-                    "https://api.openai.com/v1/chat/completions",
-                    headers={"Authorization": f"Bearer {key}"},
-                    json={"model": model or "gpt-4o-mini", "messages": messages,
+                    openai_chat_url(),
+                    headers=openai_headers(),
+                    json={"model": model or os.getenv("OPENAI_MODEL", "gpt-4o-mini"), "messages": messages,
                           "max_tokens": max_tokens})
                 r.raise_for_status()
                 d = r.json()
@@ -128,7 +159,7 @@ class OllamaProvider:
     async def chat(self, messages, model=None, max_tokens=512):
         base = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
         try:
-            async with httpx.AsyncClient(timeout=60) as c:
+            async with httpx.AsyncClient(timeout=120) as c:
                 r = await c.post(f"{base}/api/chat", json={
                     "model": model or "llama3.1", "messages": messages,
                     "stream": False,
