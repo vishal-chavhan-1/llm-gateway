@@ -95,7 +95,15 @@ def _auth(api_key):
 
 LANDING_HTML = '''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LLM Gateway — Provider Failover &amp; Budgets</title><style>
+<title>LLM Gateway — Provider Failover &amp; Budgets</title>
+<meta name="description" content="LLM Gateway by Vishal Chavhan — multi-provider failover, per-team API keys, budgets, Redis rate limits and Prometheus metrics. Live demo.">
+<meta property="og:title" content="LLM Gateway — Provider Failover & Budgets">
+<meta property="og:description" content="LLM Gateway by Vishal Chavhan — multi-provider failover, per-team API keys, budgets, Redis rate limits and Prometheus metrics. Live demo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://llm-gateway.vishalchavhan.info/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="LLM Gateway — Provider Failover & Budgets">
+<meta name="twitter:description" content="LLM Gateway by Vishal Chavhan — multi-provider failover, per-team API keys, budgets, Redis rate limits and Prometheus metrics. Live demo."><style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0f17;color:#e6edf3;line-height:1.6}
 .wrap{max-width:880px;margin:0 auto;padding:48px 20px 64px}
 .badge{display:inline-block;padding:4px 12px;border:1px solid #2b3a52;border-radius:999px;color:#7ee0c3;font-size:13px;background:#101a2a}
